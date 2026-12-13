@@ -1,0 +1,43 @@
+name: Daily Retail Orders Sync
+
+on:
+  schedule:
+    # 07:00 UTC = 09:00 AM Africa/Cairo (UTC+2 winter time).
+    # Note: During Egypt Summer DST (UTC+3, late Apr - late Oct), change to '0 6 * * *'.
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+    inputs:
+      target_date:
+        description: 'Optional YYYY-MM-DD override (defaults to yesterday in Cairo time)'
+        required: false
+        default: ''
+
+jobs:
+  scrape-and-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run daily retail orders scraper
+        env:
+          SITE_EMAIL: ${{ secrets.SITE_EMAIL }}
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+          SPREADSHEET_ID: ${{ secrets.SPREADSHEET_ID }}
+          SHEET_TAB_NAME: ${{ vars.SHEET_TAB_NAME || 'تحت التوصيل' }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          INPUT_DATE: ${{ github.event.inputs.target_date }}
+        run: |
+          if [ -n "$INPUT_DATE" ]; then
+            python scraper.py --date "$INPUT_DATE"
+          else
+            python scraper.py
+          fi

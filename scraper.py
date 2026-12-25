@@ -95,7 +95,14 @@ def create_authenticated_session(email: str, password: str, timeout: int = 30) -
             "User-Agent": (
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
                 "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-            )
+            ),
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+            "Accept-Language": "ar,en-US;q=0.9,en;q=0.8",
+            "Upgrade-Insecure-Requests": "1",
+            "Sec-Fetch-Dest": "document",
+            "Sec-Fetch-Mode": "navigate",
+            "Sec-Fetch-Site": "none",
+            "Sec-Fetch-User": "?1",
         }
     )
 
@@ -113,6 +120,11 @@ def create_authenticated_session(email: str, password: str, timeout: int = 30) -
             "email": email,
             "password": password,
         },
+        headers={
+            "Origin": BASE_URL,
+            "Referer": LOGIN_PAGE_URL,
+            "Sec-Fetch-Site": "same-origin",
+        },
         timeout=timeout,
         allow_redirects=True,
     )
@@ -122,6 +134,12 @@ def create_authenticated_session(email: str, password: str, timeout: int = 30) -
     if 'action="https://khairelmasreen.tech/admin-login"' in login_resp.text or "/admin-login" in login_resp.url:
         raise RuntimeError("Login failed: check SITE_EMAIL and SITE_PASSWORD.")
 
+    session.headers.update(
+        {
+            "Referer": RETAIL_ORDERS_URL,
+            "Sec-Fetch-Site": "same-origin",
+        }
+    )
     return session
 
 

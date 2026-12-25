@@ -7,6 +7,8 @@ import unittest
 from product_mapping import (
     COL_ADDRESS,
     COL_BAQARY,
+    COL_BAQARY_KHAIR,
+    COL_BLOCK_BAQ,
     COL_INDEX,
     COL_NOTES,
     COL_ORDER_CODE,
@@ -92,6 +94,27 @@ class ScraperTests(unittest.TestCase):
             "التجمع الخامس اللوتس الشماليه منطقه ٢ عماره ٢٤ الدور الاول شقه ١٠٢, القاهره الجديده / 01205746440",
         )
         self.assertEqual(row[COL_NOTES], "رومي شرايح + سمن500 + سمن900 + 2لباني")
+
+    def test_renamed_baqary_khair_and_block_aliases(self) -> None:
+        from scraper import OrderItem, OrderRecord
+
+        order = OrderRecord(
+            order_id="33736",
+            order_code="27953585",
+            customer_name="عميل",
+            phone="01289605999",
+            address="شبرا",
+            governorate="القاهرة",
+            total_amount=5485,
+            items=[
+                OrderItem("زبدة بقري خير المصريين  بديل النيوزلاندي - 1 كجم", 4),
+                OrderItem("بلوك زبدة بقري خير المصريين  بديل النيوزلاندي  -5 كجم", 1),
+            ],
+        )
+        row = order_to_sheet_row(order, row_index=1)
+        self.assertEqual(row[COL_BAQARY_KHAIR], 4)
+        self.assertEqual(row[COL_BLOCK_BAQ], 1)
+        self.assertEqual(row[COL_NOTES], "")
 
 
 if __name__ == "__main__":
